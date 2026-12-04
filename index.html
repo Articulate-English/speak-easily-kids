@@ -617,7 +617,29 @@ window.cycleTheme=function(){
   var themeLabels = {dark:'Dark',light:'Light',jungle:'Jungle',ocean:'Ocean',nebula:'Nebula',beach:'Beach',planet:'Planet',sunset:'Sunset',clouds:'Clouds'};
   if(dot) dot.style.background = themeColors[nextTheme] || '#5e6ad2';
   if(label) label.textContent = themeLabels[nextTheme] || nextTheme;
+  // Persist user's theme choice
+  window.__seUserTheme = nextTheme;
+  try { localStorage.setItem('speakEasilyTheme', nextTheme); } catch(e){}
 };
+
+// Restore user's theme choice on page load
+(function(){
+  var saved = null;
+  var themes = ['dark','light','jungle','ocean','nebula','beach','planet','sunset','clouds'];
+  try { saved = localStorage.getItem('speakEasilyTheme'); } catch(e){}
+  if(saved && themes.indexOf(saved) >= 0){
+    document.documentElement.setAttribute('data-theme', saved);
+    window.__seUserTheme = saved;
+    var dot = document.getElementById('themeDot');
+    var label = document.getElementById('themeName');
+    var themeColors = {dark:'#5e6ad2',light:'#5e6ad2',jungle:'#ffe000',ocean:'#abc4ff',nebula:'#07f49e',beach:'#eca9bb',planet:'#f5ccd4',sunset:'#f9a470',clouds:'#abc4ff'};
+    var themeLabels = {dark:'Dark',light:'Light',jungle:'Jungle',ocean:'Ocean',nebula:'Nebula',beach:'Beach',planet:'Planet',sunset:'Sunset',clouds:'Clouds'};
+    if(dot) dot.style.background = themeColors[saved] || '#5e6ad2';
+    if(label) label.textContent = themeLabels[saved] || saved;
+  } else {
+    window.__seUserTheme = null;
+  }
+})();
 
 // Colour themes (7 palettes)
 var colorThemes = [
@@ -744,16 +766,18 @@ function renderSlide(){
   document.getElementById('deckProgressFill').style.width=((currentIndex+1)/questions.length*100)+'%';
   hideAnswers();
 
-  // Apply per-topic random color theme
+  // Apply per-topic random color theme — unless the reader picked a theme themselves
   var slug = currentTopicObj ? (currentTopicObj.slug||'') : currentTopic.toLowerCase().replace(/[^a-z0-9]/g,'');
-  var theme = getTopicTheme(slug);
-  document.documentElement.style.setProperty('--bg', theme.bg);
-  document.documentElement.style.setProperty('--bg-card', theme.panel);
-  document.documentElement.style.setProperty('--accent', theme.accent);
-  document.documentElement.style.setProperty('--text', theme.text);
-  document.documentElement.style.setProperty('--cta', theme.cta);
-  document.documentElement.style.setProperty('--bg2', theme.bg);
-  document.documentElement.style.setProperty('--bg3', theme.panel);
+  if(!window.__seUserTheme){
+    var theme = getTopicTheme(slug);
+    document.documentElement.style.setProperty('--bg', theme.bg);
+    document.documentElement.style.setProperty('--bg-card', theme.panel);
+    document.documentElement.style.setProperty('--accent', theme.accent);
+    document.documentElement.style.setProperty('--text', theme.text);
+    document.documentElement.style.setProperty('--cta', theme.cta);
+    document.documentElement.style.setProperty('--bg2', theme.bg);
+    document.documentElement.style.setProperty('--bg3', theme.panel);
+  }
 
   // Use local image if available, otherwise fallback to Pollinations
   var localImg = (window.localImageMap[slug] && window.localImageMap[slug][String(currentIndex)]);
