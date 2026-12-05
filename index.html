@@ -249,7 +249,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:
   <div class="section-header">
     <div class="section-num">01</div>
     <h2>Lesson <span class="accent">Library</span></h2>
-    <p>20 lessons across 4 categories. Click any topic to launch the slide deck.</p>
+    <p>20 lessons across 4 categories. Click any topic to open its own deck.</p>
   </div>
   <div class="lesson-grid" id="lessonGrid"></div>
 </div>
@@ -420,10 +420,11 @@ function initLibrary(){
       card.className='lesson-card';
       var isOpen = window.speakEasyKidsIsOpen ? window.speakEasyKidsIsOpen(t.slug) : true;
       if(isOpen){
-        card.onclick=function(c,t){return function(e){e.preventDefault();openDeck(c,t);};}(cat.category,t);
-      } else {
-        card.onclick=function(t){return function(e){e.preventDefault();openBuyModal(t);};}(t);
-      }
+              card.href = t.slug + '.html';
+            } else {
+              card.href = '#';
+              card.onclick=function(t){return function(e){e.preventDefault();openBuyModal(t);};}(t);
+            }
       
       var imgSrc = mappingLookup[t.slug] || '';
       var imgHtml = imgSrc 
