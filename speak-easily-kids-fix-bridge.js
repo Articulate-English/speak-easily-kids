@@ -4755,6 +4755,7 @@
 
   function transformQuestion(q) {
     return {
+      n: q.n,
       original: q.q || "",
       paraphrased: q.hint || "",
       vocab: q.wordBank.split(",").map(function (w) {
@@ -4793,6 +4794,12 @@
       (topic.questions || []).forEach(function (q) {
         mapped.questions.push(transformQuestion(q));
       });
+      if (window.MODEL_OVERRIDES && window.MODEL_OVERRIDES[topic.slug]) {
+        var ov = window.MODEL_OVERRIDES[topic.slug];
+        mapped.questions.forEach(function (q) {
+          if (ov[q.n]) q.possibleAnswers = [ov[q.n]];
+        });
+      }
       incoming.push(mapped);
     });
     return incoming;
