@@ -217,6 +217,27 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:
 .buy-modal-card .btn-buy:hover{background:var(--accent-hover);transform:translateY(-1px)}
 .buy-modal-card .btn-buy.disabled{background:var(--bg3);color:var(--text-dim);cursor:not-allowed;pointer-events:none}
 .buy-modal-card .btn-close{margin-top:12px;background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:.8rem}
+.buy-modal-card.wide{max-width:1100px;text-align:left}
+.list-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.list-head h3{margin:0}
+.list-head .btn-close{margin:0}
+.question-list-columns{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-height:60vh;overflow:auto}
+.question-list-col h4{font-family:var(--mono);font-size:.62rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+.question-list{display:flex;flex-direction:column;gap:6px}
+.question-list-item{display:block;width:100%;text-align:left;background:rgba(255,255,255,.04);border:1px solid var(--border-subtle);border-radius:8px;color:var(--text);padding:9px 11px;font-family:var(--font);font-size:.82rem;line-height:1.45;cursor:pointer;transition:all .15s}
+.question-list-item:hover{border-color:var(--accent);background:rgba(255,255,255,.08)}
+.question-list-item.active{border-color:var(--accent);background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px var(--accent)}
+.question-list-item.follow{cursor:default;opacity:.9}
+.help-copy{font-size:.9rem;color:var(--text-muted);line-height:1.65;max-height:60vh;overflow:auto}
+.help-copy p{margin:0 0 10px}
+.help-copy ol{margin:0 0 10px 18px;padding:0}
+.help-copy li{margin-bottom:6px}
+.help-copy b{color:var(--text)}
+@media(max-width:768px){
+  .question-list-columns{grid-template-columns:1fr}
+  .deck-controls{flex-wrap:wrap;justify-content:center}
+  .deck-controls .deck-btn{font-size:.62rem;padding:6px 9px}
+}
 .buy-modal-card .empty-state{margin-top:12px;font-family:var(--mono);font-size:.7rem;color:var(--text-dim);letter-spacing:.5px}
 .unlock-row{display:flex;gap:8px;justify-content:center;margin-top:16px}
 .unlock-row input{flex:1;max-width:220px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:10px 12px;font-family:var(--mono);font-size:.8rem}
@@ -325,7 +346,6 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:
         <div class="slide-cat" id="slideCat">Category</div>
         <div class="slide-question" id="slideQuestion">Question goes here</div>
         <div class="word-bank" id="slideWordBank"></div>
-        <div class="go-deeper" id="goDeeperBox"><span class="go-deeper-label">Follow-up ladder</span><ol id="slideLadder"></ol><span id="slideGoDeeper" hidden></span></div>
         <div class="answers-card" id="answersCard"><h4>Possible answers</h4><div class="answer-hint" id="answerHint"></div><ul id="answersList"></ul></div>
       </div>
     </div>
@@ -333,9 +353,54 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:
   <div class="deck-controls">
     <button class="deck-btn icon-btn" onclick="prevSlide()">&#8592;</button>
     <div class="deck-progress"><div class="deck-progress-fill" id="deckProgressFill" style="width:10%"></div></div>
+    <button class="deck-btn" onclick="openQuestionList()">Questions</button>
+    <button class="deck-btn" onclick="openHelp()">Help</button>
     <button class="deck-btn" onclick="toggleAnswers()">&#128161; Reveal possible answers</button>
     <button class="deck-btn" id="shareBtn" data-slug="">Share topic</button>
     <button class="deck-btn primary" onclick="nextSlide()">Next &#8594;</button>
+  </div>
+</div>
+
+<div class="buy-modal" id="listModal" onclick="if(event.target===this)closeQuestionList()">
+  <div class="buy-modal-card wide">
+    <div class="list-head">
+      <h3>All questions</h3>
+      <button class="btn-close" onclick="closeQuestionList()">Close</button>
+    </div>
+    <div class="question-list-columns">
+      <div class="question-list-col">
+        <h4>Questions</h4>
+        <div id="questionListMain" class="question-list"></div>
+      </div>
+      <div class="question-list-col">
+        <h4>Follow-up questions</h4>
+        <div id="questionListFollow" class="question-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="buy-modal" id="helpModal" onclick="if(event.target===this)closeHelp()">
+  <div class="buy-modal-card wide">
+    <div class="list-head">
+      <h3>How to use this deck</h3>
+      <button class="btn-close" onclick="closeHelp()">Close</button>
+    </div>
+    <div class="help-copy">
+      <p>This deck helps you speak about one topic. Use it for a lesson, a pair activity or solo practice.</p>
+      <ol>
+        <li>Open a topic from the library. The deck starts on the first question.</li>
+        <li>Tap <b>Questions</b> to see all 12 questions in two columns: the main question and its follow-up questions.</li>
+        <li>Tap any main question to jump to it. Use the arrow keys or the on-screen arrows to move one question at a time.</li>
+        <li>Read the question. Use the word bank to choose words that help you answer.</li>
+        <li>Answer in a full sentence. Try to use two or three words from the word bank.</li>
+        <li>Tap <b>Reveal possible answers</b> to see a model answer. Use it as a guide, not a script.</li>
+        <li>Ask a follow-up question from the list to keep the conversation going.</li>
+        <li>Tap <b>UK</b> or <b>US</b> to switch spelling. Tap <b>Share topic</b> to share the deck.</li>
+        <li>Tap <b>Back</b> to return to the library.</li>
+      </ol>
+      <p>Tip: in a pair activity, one student asks and the other answers, then swap.</p>
+    </div>
   </div>
 </div>
 
@@ -564,6 +629,47 @@ window.toggleAnswers=function(){
   card.classList.add('show');
 };
 
+window.openQuestionList = function(){
+  var main = document.getElementById('questionListMain');
+  var follow = document.getElementById('questionListFollow');
+  if(!main || !follow) return;
+  main.innerHTML = '';
+  follow.innerHTML = '';
+  var swap = function(s){ return window._variant === 'US' ? _toUS(s) : s; };
+  questions.forEach(function(q, i){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'question-list-item' + (i === currentIndex ? ' active' : '');
+    b.textContent = (i + 1) + '. ' + swap(q.original);
+    b.onclick = function(){
+      currentIndex = i;
+      closeQuestionList();
+      renderSlide();
+    };
+    main.appendChild(b);
+  });
+  var q = questions[currentIndex];
+  (q.ladder || []).forEach(function(step, i){
+    var d = document.createElement('div');
+    d.className = 'question-list-item follow';
+    d.textContent = (i + 1) + '. ' + swap(step.text || '');
+    follow.appendChild(d);
+  });
+  document.getElementById('listModal').classList.add('open');
+};
+window.closeQuestionList = function(){
+  var m = document.getElementById('listModal');
+  if(m) m.classList.remove('open');
+};
+window.openHelp = function(){
+  var m = document.getElementById('helpModal');
+  if(m) m.classList.add('open');
+};
+window.closeHelp = function(){
+  var m = document.getElementById('helpModal');
+  if(m) m.classList.remove('open');
+};
+
 window.imgFallback=function(img){
   var c=img && img.parentElement;
   if(!c) return;
@@ -733,23 +839,6 @@ function renderSlide(){
   var qEl=document.getElementById('slideQuestion');
   qEl.textContent='';
   qEl.innerHTML=wrapVocab(_qOrig,_qVocab);
-  var gdEl=document.getElementById('slideGoDeeper');
-  gdEl.innerHTML='';
-  var ladderEl=document.getElementById('slideLadder');
-  var deeperBox=document.getElementById('goDeeperBox');
-  var steps=(q.ladder||[]).slice();
-  if(ladderEl){
-    ladderEl.innerHTML='';
-    steps.forEach(function(step){
-      var li=document.createElement('li');
-      var b=document.createElement('b');
-      b.textContent=(step.label||'')+': ';
-      li.appendChild(b);
-      li.appendChild(document.createTextNode(_swap(step.text||'')));
-      ladderEl.appendChild(li);
-    });
-  }
-  if(deeperBox) deeperBox.style.display = steps.length ? '' : 'none';
   var wbEl=document.getElementById('slideWordBank');
   if(wbEl){
     wbEl.innerHTML='';
