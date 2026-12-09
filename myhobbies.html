@@ -242,6 +242,9 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:
 .unlock-row{display:flex;gap:8px;justify-content:center;margin-top:16px}
 .unlock-row input{flex:1;max-width:220px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:10px 12px;font-family:var(--mono);font-size:.8rem}
 .unlock-msg{min-height:1.2em;margin-top:10px;font-size:.75rem;color:var(--text-dim)}
+.possible-prompts{margin-top:.9rem;padding-top:.75rem;border-top:1px solid rgba(255,255,255,.12)}
+.possible-prompts h4{margin:0 0 .25rem;font-size:.85rem}
+.possible-prompts .answer-hint{font-size:.75rem;opacity:.7;margin-bottom:.4rem}
 </style>
 </head>
 <body>
@@ -624,13 +627,35 @@ window.toggleAnswers=function(){
   var list=(q.possibleAnswers||[]).map(function(a){return _swap2(a);});
   var hint=document.getElementById('answerHint');
   if(hint){ hint.textContent = q.hint ? _swap2(q.hint) : ''; hint.style.display = q.hint ? '' : 'none'; }
+  var isFullSentence = function(s){
+    s = String(s || '').trim();
+    return /[.!?["')]?$/.test(s) && s.split(/\s+/).length >= 8;
+  };
+  var fullAnswers = [], promptAnswers = [];
+  list.forEach(function(a){ (isFullSentence(a) ? fullAnswers : promptAnswers).push(a); });
   var ul=document.getElementById('answersList');
   ul.innerHTML='';
-  for(var i=0;i<list.length;i++){
+  fullAnswers.forEach(function(a){
     var li=document.createElement('li');
-    li.textContent=list[i];
+    li.textContent=a;
     ul.appendChild(li);
+  });
+  var block=document.getElementById('possiblePromptsBlock');
+  if(!block){
+    block=document.createElement('div');
+    block.id='possiblePromptsBlock';
+    block.className='possible-prompts';
+    block.innerHTML='<h4>Possible prompts</h4><div class="answer-hint">Use these to start your own answer.</div><ul id="promptsList"></ul>';
+    card.appendChild(block);
   }
+  var pl=document.getElementById('promptsList');
+  pl.innerHTML='';
+  promptAnswers.forEach(function(a){
+    var li=document.createElement('li');
+    li.textContent=a;
+    pl.appendChild(li);
+  });
+  block.style.display = promptAnswers.length ? '' : 'none';
   card.classList.add('show');
 };
 
