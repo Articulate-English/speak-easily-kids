@@ -475,6 +475,11 @@ function initLibrary(){
   Object.keys(mappingLookup).forEach(function(slug){
     if(mappingLookup[slug]) window.localImageMap[slug] = {'0': mappingLookup[slug]};
   });
+  // Normalise keys so hyphenated/spacey slugs still resolve
+  Object.keys(window.localImageMap).forEach(function(k){
+    var n = k.toLowerCase().replace(/[^a-z0-9]/g,'');
+    if(n !== k && !window.localImageMap[n]) window.localImageMap[n] = window.localImageMap[k];
+  });
 
   for(var i=0;i<window.lessonData.length;i++){
     var cat=window.lessonData[i];
@@ -768,7 +773,8 @@ function getTopicTheme(slug){
   return topicThemeMap[slug];
 }
 function getQuestionImage(question, topicSlug, questionIndex){
-  // Try topic-specific Pixabay CDN image first
+  topicSlug = String(topicSlug||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  // Try the topic image from the local map first
   var topicMap = (window.localImageMap && window.localImageMap[topicSlug]) || null;
   if (topicMap) {
     var byIdx = topicMap[String(questionIndex)];
@@ -778,7 +784,8 @@ function getQuestionImage(question, topicSlug, questionIndex){
     if (keys.length) return topicMap[keys[questionIndex % keys.length]];
   }
   // Final fallback: generic Pixabay photo
-  return 'https://images.pexels.com/photos/7972540/pexels-photo-7972540.jpeg?auto=compress&cs=tysrgb&w=1280';
+  var n = String(topicSlug||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  return 'images/' + (n || 'myfamily') + '.jpg';
 }
 
 // Slide backgrounds: one cover image per topic (built from mapping-data.json
@@ -859,7 +866,7 @@ function renderSlide(){
   hideAnswers();
 
   // Apply per-topic random color theme — unless the reader picked a theme themselves
-  var slug = currentTopicObj ? (currentTopicObj.slug||'') : currentTopic.toLowerCase().replace(/[^a-z0-9]/g,'');
+  var slug = String(currentTopicObj ? (currentTopicObj.slug||'') : currentTopic).toLowerCase().replace(/[^a-z0-9]/g,'');
   if(!window.__seUserTheme){
     var theme = getTopicTheme(slug);
     document.documentElement.style.setProperty('--bg', theme.bg);
