@@ -15,7 +15,7 @@
   var TEACHER_PRODUCT_KEY = "teacher";  /* lets a teacher key unlock + share before the store is live */
   var EFFECTIVE_PRODUCT_KEY = PRODUCT_KEY || TEACHER_PRODUCT_KEY;
   var BUY_URL = "";       /* Payhip checkout URL — set in Payhip dashboard */
-  var FREE_SLUGS = ["myfamily", "mybestfriend", "gamesandsports", "animalsandnature"];
+  var FREE_SLUGS = ["myfamily", "myhomeandbedroom", "petsandanimals", "foodilike", "helpathome", "myschoolday", "myteachers", "mybestfriend", "playingtogether", "myschoolsubjects", "gamesandsports", "musicfilmsandtv", "booksandcomics", "myhobbies", "myfavouritethings", "animalsandnature", "weatherandseasons", "holidaysandtravel", "whenigrowup", "myneighbourhood"];
   var LS_GRANTED = "speak-easily-kids-granted";
   var LS_LICENCE = "speak-easily-kids-licence";
 
